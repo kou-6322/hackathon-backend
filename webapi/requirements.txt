@@ -1,0 +1,5 @@
+fastapi[standard]
+openai
+asyncmy
+cryptography
+sqlalchemy[asyncio]
