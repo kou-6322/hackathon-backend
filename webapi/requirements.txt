@@ -3,3 +3,5 @@ openai
 asyncmy
 cryptography
 sqlalchemy[asyncio]
+google-auth
+requests

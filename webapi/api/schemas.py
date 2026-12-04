@@ -2,6 +2,7 @@ from pydantic import BaseModel, Field, ConfigDict
 from contextlib import asynccontextmanager
 from sqlalchemy.ext.asyncio import AsyncSession
 
+
 class ChatRequest(BaseModel):
     question: str
 
