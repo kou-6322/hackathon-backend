@@ -56,8 +56,12 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 
 async def lifespan(app: FastAPI):
+    from api.seed import seed_categories
+
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
+
+    await seed_categories()
 
     yield
 

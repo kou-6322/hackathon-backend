@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -8,6 +8,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.auth import authenticate_user
 from api.database import get_db
 from api.models import User
+
+from api.models import Item, Purchase, User
+from api.routers.items import ItemResponse
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -50,3 +53,31 @@ async def upsert_me(
     await db.commit()
     await db.refresh(user)
     return user
+
+@router.get("/me/purchases", response_model=list[ItemResponse])
+async def get_my_purchases(
+    uid: str = Depends(authenticate_user),
+    db: AsyncSession = Depends(get_db),
+):
+    user = await db.scalar(select(User).where(User.firebase_uid == uid))
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    result = await db.execute(
+        select(Item)
+        .join(Purchase, Purchase.item_id == Item.id)
+        .where(Purchase.buyer_id == user.id)
+        .order_by(Purchase.created_at.desc())
+    )
+    return result.scalars().all()
+
+@router.get("/me/items", response_model=list[ItemResponse])
+async def get_my_items(
+    uid: str = Depends(authenticate_user),
+    db: AsyncSession = Depends(get_db)
+):
+    user = await db.scalar(select(User).where(User.firebase_uid == uid))
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    items = await db.execute(select(Item).where(Item.seller_id == user.id).order_by(Item.created_at.desc()))
+    return items.scalars().all()
