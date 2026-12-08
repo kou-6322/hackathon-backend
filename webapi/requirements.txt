@@ -5,3 +5,5 @@ cryptography
 sqlalchemy[asyncio]
 google-auth
 requests
+google-genai
+numpy
