@@ -85,7 +85,7 @@ async def create_item(
 
 @router.get((""), response_model=list[ItemResponse], status_code=200)
 async def get_items(db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Item).where(Item.status == "on_sale").order_by(Item.created_at.desc()))
+    result = await db.execute(select(Item).where(Item.status == "on_sale").order_by(Item.created_at.desc()).limit(30))
     items = result.scalars().all()
     return items
 
@@ -111,7 +111,7 @@ async def predict_price(
     uid: str = Depends(authenticate_user),
     db: AsyncSession = Depends(get_db),
 ):
-    # カテゴリを、選ばれたものから親へたどって、c0・c1・c2 にする
+
     levels = {}
     names = {}
     cat = await db.scalar(select(Category).where(Category.id == body.category_id))

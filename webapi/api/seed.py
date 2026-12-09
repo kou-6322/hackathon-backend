@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from api.database import AsyncSessionLocal
 from api.models import Category
 
-CSV_PATH = Path(__file__).resolve().parent.parent / "categories.csv"
+CSV_PATH = Path(__file__).resolve().parent.parent / "data/categories.csv"
 
 
 async def seed_categories() -> None:
