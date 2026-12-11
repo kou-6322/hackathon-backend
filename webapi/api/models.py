@@ -1,15 +1,9 @@
-from sqlalchemy import Column, Integer, String, select, DateTime, ForeignKey, Text
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, JSON, String, Text
 from datetime import datetime
 from api.database import Base
 from sqlalchemy.dialects.mysql import JSON
 
 
-
-class Chat(Base):
-    __tablename__ = "chats"
-    id = Column(Integer, primary_key=True, index=True)
-    question = Column(String(1024))
-    answer = Column(String(1024))
 
 class User(Base):
     __tablename__ = "users"
@@ -52,3 +46,28 @@ class Purchase(Base):
     price = Column(Integer, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
 
+class Wish(Base):
+    __tablename__ = "wishes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String(255), nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    description = Column(Text, nullable=False)
+    title = Column(String(255), nullable=False)
+    max_price = Column(Integer, nullable=True)
+    category_id = Column(Integer, ForeignKey("categories.id"), nullable=True)
+    condition = Column(String(10), nullable=True)
+    embedding = Column(JSON, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    wish_id = Column(Integer, ForeignKey("wishes.id"), nullable=False)
+    item_id = Column(Integer, ForeignKey("items.id"), nullable=False)
+    reason = Column(Text, nullable=False)
+    is_read = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)

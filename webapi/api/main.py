@@ -1,5 +1,4 @@
 from fastapi import Header, HTTPException, FastAPI
-from api.routers import chats, hello
 from api.database import lifespan
 from api.routers import users
 from api.routers import items
@@ -18,7 +17,5 @@ app.add_middleware(
 
 
 
-app.include_router(chats.router)
-app.include_router(hello.router)
 app.include_router(users.router)
 app.include_router(items.router)

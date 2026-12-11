@@ -54,6 +54,17 @@ async def upsert_me(
     await db.refresh(user)
     return user
 
+# 自分のユーザー情報を見るだけ（ログイン日時は更新しない）。商品詳細で「自分の商品か」を判定するのに使う
+@router.get("/me", response_model=UserResponse)
+async def get_me(
+    uid: str = Depends(authenticate_user),
+    db: AsyncSession = Depends(get_db),
+):
+    user = await db.scalar(select(User).where(User.firebase_uid == uid))
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
+
 @router.get("/me/purchases", response_model=list[ItemResponse])
 async def get_my_purchases(
     uid: str = Depends(authenticate_user),
@@ -81,3 +92,33 @@ async def get_my_items(
         raise HTTPException(status_code=404, detail="User not found")
     items = await db.execute(select(Item).where(Item.seller_id == user.id).order_by(Item.created_at.desc()))
     return items.scalars().all()
+
+from api.models import Notification  
+
+class NotificationResponse(BaseModel):
+    id: int
+    item_id: int
+    item_name: str
+    reason: str
+    is_read: bool
+    created_at: datetime
+
+
+@router.get("/me/notifications", response_model=list[NotificationResponse])
+async def get_notifications(uid: str = Depends(authenticate_user), db: AsyncSession = Depends(get_db)):
+    user = await db.scalar(select(User).where(User.firebase_uid == uid))
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    rows = (await db.execute(
+        select(Notification, Item.name)
+        .join(Item, Notification.item_id == Item.id)
+        .where(Notification.user_id == user.id)
+        .order_by(Notification.created_at.desc())
+    )).all()
+    return [
+        NotificationResponse(
+            id=n.id, item_id=n.item_id, item_name=name,
+            reason=n.reason, is_read=n.is_read, created_at=n.created_at,
+        )
+        for n, name in rows
+    ]
